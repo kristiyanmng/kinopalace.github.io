@@ -12,13 +12,11 @@
     .live-page main{flex:1}
     .live-nav-btn{gap:7px}
     .live-nav-btn[aria-current="page"]{outline:2px solid #fff;outline-offset:3px}
-    .live-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:42px 0 24px}
-    .live-intro h1{font-size:clamp(29px,4.5vw,47px);letter-spacing:-1.6px;line-height:1.04;margin:0 0 9px}
-    .live-intro p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
-    .live-timebox{text-align:right;min-width:170px}
-    .live-timebox strong{font-size:24px;letter-spacing:-.7px;font-variant-numeric:tabular-nums;display:block}
-    .live-timebox small{font-size:12px;color:var(--muted);display:block;margin-top:3px}
-    .live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .live-intro{padding:42px 0 24px}
+    .live-intro h1{font-size:clamp(29px,4.5vw,47px);letter-spacing:-1.6px;line-height:1.04;margin:0}
+    .live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:32px}
+    .live-warning{margin:-16px 0 24px;font-size:13px;color:var(--muted)}
+    .live-warning[hidden]{display:none}
     .hall-live{min-height:365px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding:18px;display:flex;flex-direction:column;min-width:0;box-shadow:0 12px 30px #0002}
     .hall-live[data-state="screening_started"]{border-color:rgba(34,197,94,.35)}
     .hall-live[data-state="ads_started"]{border-color:rgba(245,158,11,.4)}
@@ -53,16 +51,9 @@
     .hall-live-next{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;min-height:65px;font-size:13px;line-height:1.45}
     .hall-live-next small{color:var(--muted);display:block;margin-bottom:3px;font-size:11px}
     .hall-live-next strong{font-size:13px;font-weight:750;display:block;overflow-wrap:anywhere}
-    .live-bottom{display:flex;justify-content:space-between;gap:15px;margin:20px 0 34px;color:var(--muted);font-size:12px;line-height:1.55}
-    .live-connection{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;align-self:flex-start}
-    .live-connection::before{content:"";height:7px;width:7px;background:#22c55e;border-radius:50%}
-    .live-connection[data-state="error"]::before,.live-connection[data-state="stale"]::before{background:#f59e0b}
-    .live-connection[data-state="loading"]::before{background:#94a3b8}
-    .live-refresh{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;margin:8px 0 0}
-    .live-refresh:disabled{opacity:.6;cursor:wait}
     .hall-live [hidden]{display:none!important}
     @media(max-width:980px) and (min-width:761px){.live-grid{gap:10px}.hall-live{padding:14px}.hall-live-movie{flex-direction:column;align-items:flex-start;min-height:235px;gap:10px}.hall-live-poster{width:84px;height:126px}.hall-live-title{font-size:18px}}
-    @media(max-width:760px){.live-grid{grid-template-columns:1fr;gap:13px}.live-intro{align-items:flex-start;padding:28px 0 18px;gap:12px}.live-timebox{min-width:112px}.live-timebox strong{font-size:19px}.live-timebox small{font-size:10px}.live-intro p{font-size:13px}.hall-live{padding:16px;min-height:0}.hall-live-header{margin-bottom:13px;padding-bottom:12px}.hall-live-movie{min-height:122px}.hall-live-poster{width:80px;height:120px}.hall-live-title{font-size:22px}.hall-live-progress{min-height:100px;margin-top:16px}.hall-live-next{min-height:0;margin-top:14px}.live-bottom{flex-direction:column;gap:7px}.hall-live-remaining{font-size:32px}}
+    @media(max-width:760px){.live-grid{grid-template-columns:1fr;gap:13px}.live-intro{padding:28px 0 18px}.hall-live{padding:16px;min-height:0}.hall-live-header{margin-bottom:13px;padding-bottom:12px}.hall-live-movie{min-height:122px}.hall-live-poster{width:80px;height:120px}.hall-live-title{font-size:22px}.hall-live-progress{min-height:100px;margin-top:16px}.hall-live-next{min-height:0;margin-top:14px}.hall-live-remaining{font-size:32px}}
     @media(prefers-reduced-motion:reduce){.hall-live-bar-inner{transition:none}}
   </style>
 <style>
@@ -95,14 +86,10 @@
   </header>
   <main class="container">
     <section class="live-intro">
-      <div><h1>На живо</h1><p>Какво се прожектира в залите на кино Palace</p></div>
-      <div class="live-timebox"><strong id="live-clock">—:—:—</strong><small>Българско време</small></div>
+      <h1>На живо</h1>
     </section>
     <section class="live-grid" id="live-grid" aria-label="VIP зала, зала 2 и зала 3"></section>
-    <div class="live-bottom">
-      <p>Оставащото време е ориентировъчно според програмата и отчетените начални часове.</p>
-      <div><span class="live-connection" id="live-connection" role="status" data-state="loading">Зареждане…</span><br><button class="live-refresh" id="live-refresh" type="button">Обнови</button></div>
-    </div>
+    <p id="live-warning" class="live-warning" role="status" hidden></p>
   </main>
   <footer>
     <div class="container footer-content">
@@ -115,11 +102,8 @@
     const API = "https://kinopalace-api.kristiyanmarkov44.workers.dev";
     const HALLS = ["VIP Зала", "Зала 2", "Зала 3"];
     const grid = document.getElementById("live-grid");
-    const connection = document.getElementById("live-connection");
-    const refresh = document.getElementById("live-refresh");
-    const clock = document.getElementById("live-clock");
+    const warning = document.getElementById("live-warning");
     const timeFormatter = new Intl.DateTimeFormat("bg-BG",{timeZone:"Europe/Sofia",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-    const clockFormatter = new Intl.DateTimeFormat("bg-BG",{timeZone:"Europe/Sofia",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
     const dateFormatter = new Intl.DateTimeFormat("bg-BG",{timeZone:"Europe/Sofia",day:"2-digit",month:"2-digit"});
     const fullDayFormatter = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Sofia",year:"numeric",month:"2-digit",day:"2-digit"});
     let board = null;
@@ -234,15 +218,14 @@
     }
     function paint() {
       const now=serverTime(),age=elapsedSinceSync(),offline=!!board&&age>90000||!board&&lastFailure;
-      clock.textContent=now===null||offline?"—:—:—":clockFormatter.format(now);
       for(const name of HALLS)renderHall(views.get(name),board?.halls.find(h=>h.name===name),now,offline);
-      if(offline){connection.dataset.state="error";connection.textContent="Няма актуална връзка";}
-      else if(lastFailure){connection.dataset.state="stale";connection.textContent="Последни налични данни";}
-      else if(board){connection.dataset.state="ok";connection.textContent="Обновено "+clockFormatter.format(serverBase);}
+      const message=offline?"Няма актуална връзка.":lastFailure?"Временно няма връзка — показани са последните налични данни.":"";
+      if(warning.textContent!==message)warning.textContent=message;
+      warning.hidden=!message;
     }
     async function loadLive() {
       if(busy)return;
-      busy=true;refresh.disabled=true;
+      busy=true;
       try {
         const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
         let payload;
@@ -254,10 +237,9 @@
         const server=instant(payload.server_now);
         if(server===null||!Array.isArray(payload.halls)||!HALLS.every(name=>payload.halls.some(h=>h.name===name)))throw new Error("Невалиден отговор от LIVE API");
         board=payload;serverBase=server;monotonicBase=performance.now();lastFailure=false;
-      }catch(e){lastFailure=true;console.error(e)}finally{busy=false;refresh.disabled=false;paint()}
+      }catch(e){lastFailure=true;console.error(e)}finally{busy=false;paint()}
     }
     for(const name of HALLS)views.set(name,makeHall(name));
-    refresh.addEventListener("click",loadLive);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadLive()});
     window.addEventListener("focus",loadLive);
     setInterval(()=>{if(!document.hidden)loadLive()},20000);
@@ -271,3 +253,4 @@
   </script>
 </body>
 </html>
+
