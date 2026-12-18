@@ -9,6 +9,7 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
 @media(max-width:560px){.main-content{padding:19px 12px 35px}.page-head{align-items:flex-start;gap:13px}.page-head p{font-size:12px}.page-actions{width:100%;gap:7px}.page-actions button{flex:1}.card{padding:14px}.list-panel{padding:0}.list-panel .section-head{padding:13px}.stats-grid{gap:9px}.stat{min-height:109px;padding:12px}.stat strong{font-size:29px}.stat small{font-size:10px}.section-head{margin-bottom:12px}.sofia-clock{display:none}.avatar{display:none}.hall-toolbar{width:100%}.hall-toolbar input{flex:1;width:auto;min-width:130px}.hall-summary{display:block}.hall-summary span{display:block;margin:4px 0}.hall-day-entry{padding:9px;grid-template-columns:1fr 1fr}.hall-day-entry strong{grid-column:1/-1}.hall-board{grid-template-columns:86px minmax(0,1fr)}.hall-name,.hall-axis-title{padding:8px;font-size:11px}.row{grid-template-columns:1fr 1fr;gap:9px}.editor-fields{padding:4px 16px 18px}.editor-header,.editor-actions{padding:16px}.editor-header h2{font-size:19px}.login-card{padding:25px}.cell-main{min-width:170px}.search-wrap{width:100%}.table-actions{gap:6px}.toast{right:12px;bottom:12px}.filters>*{min-width:125px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+.status-pill.live{color:var(--blue)}.status-pill.done{color:var(--muted)}.showtime-ops{width:auto;max-width:180px;min-height:31px;padding:5px 8px;font-size:12px}.schedule-sync{margin:0 0 12px;color:var(--muted);font-size:12px}.schedule-sync.error{color:var(--danger)}
 </style></head><body>
 <div class="login-wrap" id="login-screen">
  <div class="login-card"><div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m-4 8h4m10-8h4m-4 8h4"/></svg></span><div><strong>KINO PALACE</strong><small>ADMINISTRATION</small></div></div><h1>Администраторски вход</h1><p class="muted">Въведи паролата за управление на киното.</p><div id="login-status" class="status" role="alert"></div><label for="admin-password">Парола</label><input id="admin-password" type="password" placeholder="Въведи парола" autocomplete="current-password"><button class="btn login-btn" onclick="login()">Вход</button><a class="login-back" href="index.html">← Към публичния сайт</a></div>
@@ -42,7 +43,7 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
             <p class="hall-date-label" id="hall-schedule-label"></p>
             <div class="hall-summary">
               <span id="hall-schedule-count">Зареждане…</span>
-              <span>Начало + времетраене на филма (без реклами)</span>
+              <span id="hall-ads-length">Планиран край: филм + реклами</span>
             </div>
             <div id="hall-schedule-board" class="hall-scroll" aria-label="Хронологичен график по зали" tabindex="0"></div>
             <p class="hall-warning" id="hall-schedule-warning" hidden></p>
@@ -67,6 +68,8 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
               <button class="btn-secondary" onclick="applyShowtimeFilters()">Приложи</button>
             </div>
 
+            <p class="schedule-sync">Статусите се определят по график, не от прожекционната техника. При отклонение използвай „Статус…“.</p>
+            <p class="schedule-sync" id="showtime-sync" role="status">Автоматично обновяване на всеки 30 секунди.</p>
             <div id="showtimes-list" class="data-list"></div>
           </div>
         </div></section><section class="view" id="view-films" aria-label="films"><div class="page-head"><div><h1>Програмни филми</h1><p>Каталог на филмите в кино програмата.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('film')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добави филм</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Филми <span class="count" id="program-movies-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="program-movies-list" placeholder="Търси…" aria-label="Търсене в Филми"></div></div><div id="program-movies-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-premieres" aria-label="premieres"><div class="page-head"><div><h1>Премиери</h1><p>Дати на премиерите и статут на публикуване.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('premiere-event')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нова премиера</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Премиери <span class="count" id="premiere-events-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="premiere-events-list" placeholder="Търси…" aria-label="Търсене в Премиери"></div></div><div id="premiere-events-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-premiere-films" aria-label="premiere-films"><div class="page-head"><div><h1>Премиерни филми</h1><p>Каталог на филмите, които предстоят.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('premiere-film')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добави филм</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Филми <span class="count" id="premiere-movies-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="premiere-movies-list" placeholder="Търси…" aria-label="Търсене в Филми"></div></div><div id="premiere-movies-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-prices" aria-label="prices"><div class="page-head"><div><h1>Цени и артикули</h1><p>Управление на цените, видими на сайта.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('price')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нов артикул</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Артикули <span class="count" id="price-items-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="price-items-list" placeholder="Търси…" aria-label="Търсене в Артикули"></div></div><div id="price-items-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-books" aria-label="books"><div class="page-head"><div><h1>Книги</h1><p>Каталог на книгите и наличности.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('book')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нова книга</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Книги <span class="count" id="books-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="books-list" placeholder="Търси…" aria-label="Търсене в Книги"></div></div><div id="books-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-distributors" aria-label="distributors"><div class="page-head"><div><h1>Разпространители</h1><p>Списък с филмовите разпространители.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('distributor')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нов разпространител</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Разпространители <span class="count" id="distributors-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="distributors-list" placeholder="Търси…" aria-label="Търсене в Разпространители"></div></div><div id="distributors-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section><section class="view" id="view-settings" aria-label="settings"><div class="page-head"><div><h1>Настройки</h1><p>Конфигурационни параметри на сайта.</p></div><div class="page-actions"><button type="button" class="btn-secondary" onclick="reloadView()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 14-2l1 5m-16 0 1 5a8 8 0 0 0 14-2"/></svg><span>Обнови</span></button><button type="button" class="btn" onclick="newRecord('setting')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Нова настройка</span></button></div></div><section class="card list-panel"><div class="section-head"><h2>Параметри <span class="count" id="settings-list-count">—</span></h2><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-search="settings-list" placeholder="Търси…" aria-label="Търсене в Параметри"></div></div><div id="settings-list" class="data-list"><div class="empty-state">Зареждане…</div></div></section></section></main>
@@ -876,6 +879,9 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
     let showtimesLoaded = false;
     let showtimesLoadFailed = false;
     let showtimesRequest = 0;
+    let showtimesPending = 0;
+    let showtimeOperationBusy = false;
+    let showtimesRenderedDay = "";
 
     function sofiaToday() {
       const parts = new Intl.DateTimeFormat("en-CA", {
@@ -922,13 +928,48 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
       return Number.isFinite(duration) && duration >= 1 ? Math.round(duration) : null;
     }
 
+    function adsMinutesForSchedule(item = {}) {
+      const setting = settingsCache.find(i => i.key === "default_ads_minutes")?.value;
+      const latest = showtimesCache[0]?.planned_ads_minutes;
+      const value = item.planned_ads_minutes ?? setting ?? latest;
+      if (value == null || String(value).trim() === "") return 10;
+      const n = Number(value);
+      return Number.isFinite(n) && n >= 0 ? Math.round(n) : 10;
+    }
+
+    const scheduleSofiaFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Sofia", year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+    });
+    function sofiaWallMinute(instant) {
+      const p = Object.fromEntries(scheduleSofiaFormatter.formatToParts(new Date(instant)).map(x => [x.type, x.value]));
+      return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`) / 60000;
+    }
+    function sofiaInstantFromWallMinute(wall) {
+      const midnight = Math.floor(wall / 1440) * 1440;
+      const offsets = [...new Set([-1440,0,1440].map(delta => sofiaWallMinute((midnight + delta) * 60000) - midnight - delta))];
+      const choices = offsets.map(offset => (wall - offset) * 60000)
+        .filter(instant => sofiaWallMinute(instant) === wall).sort((a,b) => a-b);
+      return choices.length ? choices[0] : null;
+    }
     function screeningInterval(item) {
       const day = scheduleDayNumber(item.date);
       const time = scheduleTimeMinutes(item.scheduled_time || item.time);
       if (!Number.isFinite(day) || !Number.isFinite(time)) return null;
       const duration = movieDuration(item.movie_id, item.duration);
+      const ads = adsMinutesForSchedule(item);
       const start = day * 1440 + time;
-      return {day, start, end: duration ? start + duration : null, duration};
+      let end = null;
+      if (duration) {
+        const planned = item.planned_end_at ? Date.parse(item.planned_end_at) : NaN;
+        if (Number.isFinite(planned)) end = sofiaWallMinute(planned);
+        else {
+          const instant = sofiaInstantFromWallMinute(start);
+          if (instant === null) return null;
+          end = sofiaWallMinute(instant + (ads + duration) * 60000);
+        }
+      }
+      return {day, start, end, duration, ads};
     }
 
     function screeningTimeLabel(interval) {
@@ -956,7 +997,7 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
       const strong = document.createElement("strong");
       strong.textContent = screeningTimeLabel(interval);
       preview.append(strong, document.createElement("br"));
-      preview.append(interval.duration ? `Продължителност: ${interval.duration} мин • без реклами` : "За автоматичен край въведи времетраене на филма.");
+      preview.append(interval.duration ? `Филм: ${interval.duration} мин • Реклами: ${interval.ads} мин` : "За автоматичен край въведи времетраене на филма.");
     }
 
     function selectHallScheduleDate(date) {
@@ -984,6 +1025,7 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
       const day = scheduleDayNumber(iso);
       if (!Number.isFinite(day)) return;
       input.value = iso;
+      document.getElementById("hall-ads-length").textContent = `Планиран край: филм + ${adsMinutesForSchedule()} мин реклами`;
       const midnight = day * 1440;
       const label = document.getElementById("hall-schedule-label");
       label.textContent = new Intl.DateTimeFormat("bg-BG", {
@@ -1060,11 +1102,11 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
           button.style.width = `calc(${(visualEnd - start) / range * 100}% - 2px)`;
           button.style.top = `${10 + lane * 84}px`;
           const timeText = screeningTimeLabel(interval);
-          button.title = `${item.title || "Без заглавие"} • ${timeText}${entry.conflict ? " • Застъпване" : ""}`;
+          button.title = `${item.title || "Без заглавие"} • ${timeText} • ${labelStatus(item.status || "scheduled")}${entry.conflict ? " • Застъпване" : ""}`;
           button.append(
             hallScheduleElement("span", "hall-block-time", timeText),
             hallScheduleElement("span", "hall-block-title", item.title || "Без заглавие"),
-            hallScheduleElement("span", "hall-block-detail", entry.conflict ? "Застъпване" : `${item.is_3d ? "3D" : "2D"} • ${showtimeLanguageLabel(item.language_type, item.is_dubbed)}`)
+            hallScheduleElement("span", "hall-block-detail", entry.conflict ? "Застъпване" : labelStatus(item.status || "scheduled"))
           );
           button.addEventListener("click", () => editShowtime(item.id));
           track.appendChild(button);
@@ -1110,22 +1152,52 @@ body.light{color-scheme:light;--base:#f3f5f8;--surface:#fff;--surface2:#f0f3f7;-
       ));
     }
 
-    async function loadShowtimes() {
+    async function loadShowtimes({background = false} = {}) {
       const request = ++showtimesRequest;
+      showtimesPending++;
+      const sync = document.getElementById("showtime-sync");
       try {
         const items = await api("/api/showtimes-v2", {cache: "no-store"});
-        if (request !== showtimesRequest) return;
-        showtimesCache = Array.isArray(items) ? items : [];
+        if (request !== showtimesRequest || document.getElementById("admin-app").classList.contains("hidden")) return;
+        if (!Array.isArray(items)) throw new Error("Невалиден отговор за прожекциите");
+        const today = sofiaToday();
+        const unchanged = showtimesLoaded && !showtimesLoadFailed && showtimesRenderedDay === today &&
+          JSON.stringify(items) === JSON.stringify(showtimesCache);
+        showtimesCache = items;
         showtimesLoaded = true;
         showtimesLoadFailed = false;
-        applyShowtimeFilters();
-        renderHallSchedule();
+        showtimesRenderedDay = today;
+        sync.classList.remove("error");
+        sync.textContent = "Обновено: " + new Intl.DateTimeFormat("bg-BG", {
+          timeZone:"Europe/Sofia", hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+        }).format(new Date()) + " · BG · автоматично на 30 сек.";
+        if (!background || !unchanged) {
+          const tableScroll = document.querySelector("#showtimes-list .table-scroll")?.scrollLeft || 0;
+          const hallBoard = document.getElementById("hall-schedule-board");
+          const hallScroll = hallBoard.scrollLeft;
+          applyShowtimeFilters();
+          renderHallSchedule();
+          const updatedTable = document.querySelector("#showtimes-list .table-scroll");
+          if (updatedTable) updatedTable.scrollLeft = tableScroll;
+          hallBoard.scrollLeft = hallScroll;
+        }
       } catch (e) {
         if (request !== showtimesRequest) return;
         showtimesLoadFailed = true;
+        sync.classList.add("error");
+        sync.textContent = "Неуспешно обновяване — показани са последните данни. Ще опитаме отново.";
         renderHallSchedule();
-        showStatus(e.message, "error");
+        if (!background) showStatus(e.message, "error");
+      } finally {
+        showtimesPending--;
       }
+    }
+
+    function refreshShowtimeStatuses() {
+      if (document.hidden || !getAdminKey() || document.getElementById("admin-app").classList.contains("hidden") ||
+          !["schedule", "dashboard"].includes(activeView) || activeEditor || editorBusy || showtimeOperationBusy ||
+          showtimesPending) return;
+      void loadShowtimes({background:true});
     }
 
     function renderShowtimes(items){renderCatalog("showtimes-list",items,"showtime");renderDashboard()}
@@ -1710,7 +1782,7 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
       }
     }
 
-    async function loadSettings(){try{const items=await api("/api/settings");settingsCache=Array.isArray(items)?items:[];renderCatalog("settings-list",settingsCache,"setting")}catch(e){showStatus(e.message,"error")}}
+    async function loadSettings(){try{const items=await api("/api/settings");settingsCache=Array.isArray(items)?items:[];renderCatalog("settings-list",settingsCache,"setting");if(showtimesLoaded){applyShowtimeFilters();renderHallSchedule()}updateShowtimeEndPreview()}catch(e){showStatus(e.message,"error")}}
 
     function editSetting(key){const item=settingsCache.find(x=>x.key===key);if(!item)return;document.getElementById("setting-key").value=item.key||"";document.getElementById("setting-value").value=item.value||"";openEditor("setting",true)}
 
@@ -1758,12 +1830,12 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
     async function refreshAll() {
       await loadDistributors();
       await loadProgramMovies();
+      await loadSettings();
       await loadShowtimes();
       await loadPremiereMovies();
       await loadPremiereEvents();
       await loadPriceItems();
       await loadBooks();
-      await loadSettings();
     }
 
     // Interface layer: separate hash routes, searchable catalogs, and one editor.
@@ -1813,7 +1885,7 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
     async function reloadView(){
       const tasks={
         dashboard:[loadProgramMovies,loadShowtimes,loadPremiereEvents],
-        schedule:[loadProgramMovies,loadShowtimes],films:[loadDistributors,loadProgramMovies],
+        schedule:[loadProgramMovies,loadSettings,loadShowtimes],films:[loadDistributors,loadProgramMovies],
         premieres:[loadPremiereMovies,loadPremiereEvents],"premiere-films":[loadDistributors,loadPremiereMovies],
         prices:[loadPriceItems],books:[loadBooks],distributors:[loadDistributors],settings:[loadSettings]
       };
@@ -1876,7 +1948,63 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
     function statusCell(status,type){
       let text=type==="premiere-event"&&status==="scheduled"?"Очаква се":labelStatus(status);
       let color=["active","published","available","finished"].includes(status)?"good":["cancelled","inactive","out_of_stock","archived"].includes(status)?"bad":"wait";
+      if(type==="showtime"){
+        color=({scheduled:"wait",ads_started:"live",screening_started:"good",finished:"done",cancelled:"bad"})[status]||color;
+      }
       return element("span","status-pill "+color,text);
+    }
+
+    function showtimeStatusCell(item){
+      const status=item.status||"scheduled";
+      const pill=statusCell(status,"showtime");
+      const actual=({ads_started:item.ads_started_at,screening_started:item.screening_started_at,finished:item.ended_at,cancelled:item.cancelled_at})[status];
+      pill.title=actual?"Ръчно отчетено: "+actual:status==="cancelled"?"Отменена":"Автоматично по планираното време; не е сигнал от прожекционната техника.";
+      return pill;
+    }
+
+    function showtimeActions(item){
+      const box=rowActions(item,editShowtime,deleteShowtime);
+      const status=item.status||"scheduled";
+      if(status==="cancelled")return box;
+      const options=[];
+      const today=sofiaToday();
+      const canOperate=item.date===today||["ads_started","screening_started"].includes(status);
+      if(canOperate){
+        if(status==="scheduled"||(!item.ads_started_at&&!item.screening_started_at&&!item.ended_at))options.push(["start-ads","Стартирай реклами"]);
+        if(["scheduled","ads_started"].includes(status)||(!item.screening_started_at&&!item.ended_at))options.push(["start-screening","Стартирай филма"]);
+        if(status==="screening_started"||(status==="finished"&&!item.ended_at))options.push(["end","Приключи прожекция"]);
+      }
+      if(status!=="finished")options.push(["cancel","Отмени прожекция"]);
+      if(!options.length)return box;
+      const select=element("select","showtime-ops");
+      select.setAttribute("aria-label","Промени статуса на "+(item.title||"прожекцията"));
+      const placeholder=element("option","","Статус…");placeholder.value="";select.appendChild(placeholder);
+      for(const [value,title] of options){const o=element("option","",title);o.value=value;select.appendChild(o)}
+      select.addEventListener("change",async()=>{
+        const value=select.value;
+        const label=select.selectedOptions[0]?.textContent;
+        select.value="";
+        if(!value||showtimeOperationBusy)return;
+        let reason="";
+        if(value==="cancel"){
+          const entered=prompt("Причина за отмяна (по желание):","");
+          if(entered===null)return;
+          reason=entered.trim();
+        }
+        if(!confirm(label+"?\n"+(item.title||"")+" · "+item.date+" · "+item.scheduled_time+" · "+(item.hall||"")))return;
+        showtimeOperationBusy=true;select.disabled=true;
+        try{
+          await api("/api/showtimes-v2/"+Number(item.id)+"/"+value,{method:"POST",body:JSON.stringify({reason})},true);
+          showStatus("Статусът е обновен.");
+          await loadShowtimes();
+        }catch(e){
+          if(e.message.includes("Невалидна парола"))logout();
+          showStatus(e.message,"error");
+          await loadShowtimes();
+        }finally{select.disabled=false;showtimeOperationBusy=false}
+      });
+      box.prepend(select);
+      return box;
     }
     function textCell(text){return text===undefined||text===null||text===""?"—":String(text)}
     function mainCell(title,sub,image){
@@ -1897,7 +2025,7 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
       film:{headers:["Филм","Жанр","Времетраене","Категория","Разпространител","Статус","Подредба","Действия"],row:i=>[mainCell(i.title,"#"+i.id,i.image),i.genre,i.duration?i.duration+" мин":"—",i.category,i.distributor,statusCell(i.status||"active"),i.sort_order||0,rowActions(i,editProgramMovie,deleteProgramMovie)]},
       "premiere-film":{headers:["Филм","Жанр","Времетраене","Версия","Категория","Разпространител","Статус","Подредба","Действия"],row:i=>[mainCell(i.title,"#"+i.id,i.image),i.genre,i.duration?i.duration+" мин":"—",i.version,i.category,i.distributor,statusCell(i.status||"active"),i.sort_order||0,rowActions(i,editPremiereMovie,deletePremiereMovie)]},
       "premiere-event":{headers:["Филм","Дата","Статус","Етикет","Бележки","Действия"],row:i=>[mainCell(i.title,"#"+i.id),formatDateBG(i.premiere_date),statusCell(i.status||"scheduled","premiere-event"),premierePromoBadgeLabel(i.promo_badge),i.notes,rowActions(i,editPremiereEvent,deletePremiereEvent)]},
-      showtime:{headers:["Филм","Дата","Начало – край","Зала","Версия","Билети (€)","Статус","Действия"],row:i=>[mainCell(i.title,"#"+i.id),formatDateBG(i.date),screeningTimeLabel(screeningInterval(i)),canonicalHall(i.hall)||i.hall,(i.is_3d?"3D":"2D")+" · "+showtimeLanguageLabel(i.language_type,i.is_dubbed),"Ст. "+formatMoney(i.price_standard_eur)+" / Нам. "+formatMoney(i.price_reduced_eur)+(Number(i.price_fan_eur)>0?" / Фен "+formatMoney(i.price_fan_eur):""),statusCell(i.status||"scheduled"),rowActions(i,editShowtime,deleteShowtime)]},
+      showtime:{headers:["Филм","Дата","Начало – край","Зала","Версия","Билети (€)","Статус","Действия"],row:i=>[mainCell(i.title,"#"+i.id),formatDateBG(i.date),screeningTimeLabel(screeningInterval(i)),canonicalHall(i.hall)||i.hall,(i.is_3d?"3D":"2D")+" · "+showtimeLanguageLabel(i.language_type,i.is_dubbed),"Ст. "+formatMoney(i.price_standard_eur)+" / Нам. "+formatMoney(i.price_reduced_eur)+(Number(i.price_fan_eur)>0?" / Фен "+formatMoney(i.price_fan_eur):""),showtimeStatusCell(i),showtimeActions(i)]},
       price:{headers:["Артикул","Категория","Цена","Статус","Подредба","Действия"],row:i=>[mainCell(i.title,"#"+i.id,i.image),i.category,"€"+formatMoney(i.price_eur),statusCell(i.status||"active"),i.sort_order||0,rowActions(i,editPriceItem,deletePriceItem)]},
       book:{headers:["Книга","Автор","Цена","Категория","Година","Статус","Акцент","Подредба","Действия"],row:i=>[mainCell(i.title,"#"+i.id,i.cover_image),i.author,"€"+formatMoney(i.price_eur),i.category,i.published_year||"—",statusCell(i.status),i.is_featured?"Да":"Не",i.sort_order||0,rowActions(i,editBook,deleteBook)]},
       distributor:{headers:["Разпространител","Статус","Подредба","Действия"],row:i=>[mainCell(i.name,"#"+i.id),statusCell(i.status||"active"),i.sort_order||0,rowActions(i,editDistributor,deleteDistributor)]},
@@ -1940,7 +2068,7 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
       function fill(id,items,ready,empty,render){const list=byId(id);list.replaceChildren();if(!items.length){list.appendChild(element("div","empty-state",ready?empty:"Зареждане…"));return}items.slice(0,6).forEach(i=>list.appendChild(render(i)))}
       fill("dashboard-today",rows,showtimesLoaded,"Няма прожекции за днес.",i=>{
         const row=element("div","dash-row");const name=element("div","dash-row-text");name.append(element("strong","",i.title||"Без заглавие"),element("small","",(canonicalHall(i.hall)||i.hall||"—")+" · "+screeningTimeLabel(screeningInterval(i))));
-        row.append(element("span","dash-time",String(i.scheduled_time||"").slice(0,5)),name,action("Редакция",()=>{navigate("schedule");editShowtime(i.id)},"btn-info"));return row;
+        row.append(element("span","dash-time",String(i.scheduled_time||"").slice(0,5)),name,showtimeStatusCell(i),action("Редакция",()=>{navigate("schedule");editShowtime(i.id)},"btn-info"));return row;
       });
       fill("dashboard-premieres",releases,loadedData.premieres,"Няма предстоящи премиери.",i=>{
         const row=element("div","dash-row");const name=element("div","dash-row-text");name.append(element("strong","",i.title||"Без заглавие"),element("small","",formatDateBG(i.premiere_date)+" · "+(i.status==="scheduled"?"Очаква се":labelStatus(i.status))));
@@ -1966,6 +2094,9 @@ document.getElementById("showtime-price-fan").value = item.price_fan_eur || "";
       applyTheme(localStorage.getItem("theme")==="light");theme.addEventListener("click",()=>{const light=!document.body.classList.contains("light");localStorage.setItem("theme",light?"light":"dark");applyTheme(light)});
       const clock=()=>{byId("sofia-clock").textContent=new Intl.DateTimeFormat("bg-BG",{timeZone:"Europe/Sofia",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date())+" · BG"};
       clock();setInterval(clock,15000);
+      setInterval(refreshShowtimeStatuses,30000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshShowtimeStatuses()});
+      window.addEventListener("focus",refreshShowtimeStatuses);
       navigate(location.hash.slice(1)||"dashboard",false);renderDashboard();
     }
 
