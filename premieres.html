@@ -83,6 +83,16 @@
       }
     }
   </style>
+<style>
+/* Keep LIVE visible on phones, without opening the menu. */
+.nav-wrap > .live-nav-btn{flex:0 0 auto;gap:6px;white-space:nowrap;text-decoration:none}
+@media(max-width:760px){
+  .topbar{gap:8px}
+  .nav-wrap{gap:6px}
+  .nav-wrap > .live-nav-btn{min-width:60px;height:36px;padding:0 9px;font-size:12px}
+  .topbar .logo img{max-width:112px}
+}
+</style>
 </head>
 
 <body>
@@ -254,6 +264,7 @@
           <a href="premieres.html">Очаквайте скоро</a>
           <a href="prices.html">Цени</a>
         </nav>
+        <a class="live-nav-btn" href="live.html"><span aria-hidden="true">●</span> LIVE</a>
       </div>
     </div>
   </header>
