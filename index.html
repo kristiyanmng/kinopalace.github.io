@@ -90,9 +90,169 @@
   .topbar .logo img{max-width:112px}
 }
 </style>
+<style>
+/* Approved portrait programme design — scoped to index.html only. */
+body.program-page{
+  --programme-card:#151c2a;
+  --programme-line:#354052;
+  --programme-soft:#1d2636;
+  --programme-accent:#f6bc63;
+  --programme-accent-bg:rgba(245,158,11,.12);
+  --programme-vip:#9dccff;
+  --programme-vip-bg:rgba(59,130,246,.10);
+}
+body.program-page.light{
+  --programme-card:#fff;
+  --programme-line:#d8dde3;
+  --programme-soft:#f5f6f8;
+  --programme-accent:#9b5606;
+  --programme-accent-bg:#fff0d9;
+  --programme-vip:#215e9a;
+  --programme-vip-bg:#eef5ff;
+}
+.program-page .container{width:min(1440px,94%);margin-inline:auto}
+.program-page .hero{padding:30px 0 18px}
+.program-page .hero h1{font-size:clamp(28px,4.2vw,48px);font-weight:850;letter-spacing:-1.6px;line-height:1.13}
+.program-page .days-nav{gap:10px;margin-bottom:20px;align-items:center}
+.program-page .days-strip{padding:4px 0 8px;gap:10px;scrollbar-width:thin}
+.program-page .day-tab{
+  flex:0 0 auto;min-width:120px;min-height:44px;display:flex;flex-direction:row;
+  align-items:center;justify-content:center;gap:6px;padding:12px 14px;
+  border-radius:11px;border:1px solid var(--programme-line);
+  background:var(--programme-card);color:var(--text);font-size:14px;line-height:1.1;
+}
+.program-page .day-label,.program-page .day-date{font-size:14px;font-weight:700}
+.program-page .day-tab.active{
+  background:#f6b64f;border-color:#f6b64f;color:#1c160b;box-shadow:none;
+}
+.program-page.light .day-tab.active{background:#a86509;border-color:#a86509;color:#fff}
+.program-page .day-tab.empty-day{opacity:.42;border-style:solid;box-shadow:none}
+.program-page .day-tab.empty-day .day-label,.program-page .day-tab.empty-day .day-date{color:inherit}
+.program-page .day-tab.empty-day.active{opacity:.68}
+.program-page .days-arrow{width:42px;height:42px;border-radius:11px;border-color:var(--programme-line);background:var(--programme-card);color:var(--text)}
+.program-page .genre-filter-section{margin:0 0 22px;max-width:290px}
+.program-page .genre-filter-title{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.program-page .genre-filter-select{border:1px solid var(--programme-line);border-radius:10px;background:var(--programme-card);color:var(--text);font-size:14px;font-weight:650;padding:11px 13px}
+.program-page .genre-filter-select:focus-visible,.program-page .day-tab:focus-visible,.program-page .days-arrow:focus-visible{outline:2px solid var(--programme-accent);outline-offset:2px}
+.program-page #movies-container{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+  align-items:stretch;padding-bottom:24px;
+}
+.program-page #movies-container > p{grid-column:1/-1;color:var(--muted)!important}
+.program-page .program-card{
+  min-width:0;height:auto;display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);
+  grid-template-areas:"poster info" "poster schedule";grid-template-rows:auto 1fr;
+  align-items:start;gap:0 19px;padding:13px;border-radius:18px;
+  border:1px solid var(--programme-line);background:var(--programme-card);
+  box-shadow:0 5px 15px rgba(0,0,0,.12);transition:border-color .18s ease,box-shadow .18s ease;
+}
+.program-page.light .program-card{border-color:var(--programme-line);background:var(--programme-card);box-shadow:0 4px 13px rgba(16,24,40,.055)}
+.program-page .program-card:hover{transform:none;border-color:var(--programme-accent);box-shadow:0 6px 21px rgba(0,0,0,.09)}
+.program-page .program-poster-wrap{
+  grid-area:poster;position:relative;width:100%;aspect-ratio:2 / 3;align-self:start;
+  overflow:hidden;border-radius:11px;background:var(--programme-soft);display:grid;place-items:center;
+}
+.program-page .program-poster-wrap .poster{
+  width:100%;height:100%;aspect-ratio:2 / 3;object-fit:contain;display:block;background:transparent;
+}
+.program-page .program-poster-missing{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+.program-page .program-card-info{grid-area:info;min-width:0;padding:5px 4px 0 0}
+.program-page .program-card h3{margin:0 0 7px;min-height:0;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.65px;line-height:1.14;font-weight:800;overflow-wrap:anywhere}
+.program-page .program-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  color:var(--muted);font-size:13px;line-height:1.35;
+}
+.program-page .program-rating{
+  display:inline-flex;align-items:center;justify-content:center;min-width:24px;
+  border:1px solid var(--programme-line);border-radius:5px;font-size:12px;
+  font-weight:800;padding:2px 6px;color:var(--text);white-space:normal;
+}
+.program-page .program-distributor{font-size:12px;color:var(--muted);line-height:1.35;margin-top:5px;overflow-wrap:anywhere}
+.program-page .program-card .actions{margin-top:7px}
+.program-page .program-card .trailer-btn{
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;
+  padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--programme-accent);
+  font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;box-shadow:none;
+}
+.program-page .program-card .trailer-btn:hover{transform:none;opacity:.8}
+.program-page .program-card .trailer-btn:focus-visible{outline:2px solid var(--programme-accent);outline-offset:3px;border-radius:3px}
+.program-page .program-card-schedule{grid-area:schedule;min-width:0;padding:0 4px 3px 0;align-self:stretch}
+.program-page .program-card .times{margin:12px 0 0;gap:0;display:block}
+.program-page .program-card .schedule-group{display:block;width:100%}
+.program-page .program-card .schedule-hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px}
+.program-page .program-card .time{
+  width:100%;max-width:160px;min-width:0;min-height:73px;padding:7px 4px;
+  display:flex;flex-direction:column;justify-content:center;gap:3px;
+  border-radius:10px;text-align:center;white-space:normal;font-variant-numeric:tabular-nums;
+  background:var(--programme-card);color:var(--text);border:1px solid var(--programme-line);
+}
+.program-page .program-card .time.vip-time{background:var(--programme-vip-bg);color:var(--programme-vip);border-color:var(--programme-line)}
+.program-page .program-card .showtime-format{font-size:10px;line-height:1.15;letter-spacing:.1px;font-weight:750;margin:0;color:inherit}
+.program-page .program-card .time-value{font-size:clamp(19px,2vw,25px);font-weight:850;line-height:1.05;color:inherit}
+.program-page .program-card .hall-label{font-size:11px;line-height:1.15;font-weight:650;margin:0;color:var(--muted);overflow-wrap:anywhere}
+.program-page .program-card .next-countdown{
+  display:inline-flex;flex-wrap:wrap;gap:5px 10px;align-items:center;
+  border:0;background:var(--programme-accent-bg);color:var(--programme-accent);
+  border-radius:9px;padding:8px 10px;margin:12px 0 0;max-width:100%;
+  font-size:12px;font-weight:700;line-height:1.4
+}
+.program-page .program-card .next-countdown-header{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap;margin:0}
+.program-page .program-card .next-badge{background:transparent;color:inherit;border:0;font-size:12px;font-weight:700;padding:0}
+.program-page .program-card .next-time,.program-page .program-card .next-countdown-text{color:inherit;font-size:12px;font-weight:750;margin:0}
+.program-page .program-card .next-time{white-space:normal}
+.program-page .program-prices{
+  margin-top:13px;color:var(--text);font-size:12px;line-height:1.5;
+}
+.program-page .program-price-group{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px}
+.program-page .program-price-group + .program-price-group{margin-top:7px;padding-top:7px;border-top:1px solid var(--programme-line)}
+.program-page .program-price-times{flex-basis:100%;font-size:11px;color:var(--muted);font-weight:700}
+.program-page .program-price-item{display:inline-flex;flex-wrap:nowrap;gap:4px;align-items:baseline;color:var(--muted);white-space:nowrap}
+.program-page .program-price-item strong{color:var(--text);font-variant-numeric:tabular-nums;font-weight:750}
+.program-page .program-price-fan,.program-page .program-price-fan strong{color:var(--programme-accent)}
+.program-page .program-price-empty{font-size:12px;color:var(--muted)}
+@media(max-width:1050px){
+  .program-page #movies-container{grid-template-columns:1fr;gap:15px}
+  .program-page .program-card{grid-template-columns:minmax(0, min(30%,220px)) minmax(0,1fr);gap:0 18px}
+  .program-page .program-card h3{font-size:clamp(21px,3vw,29px)}
+}
+@media(max-width:580px){
+  .program-page .hero{padding:23px 0 13px}
+  .program-page .hero h1{letter-spacing:-.8px}
+  .program-page .days-nav{gap:6px;margin-bottom:13px}
+  .program-page .days-strip{gap:7px;padding-bottom:7px}
+  .program-page .day-tab{min-width:88px;min-height:39px;padding:8px 9px;gap:4px}
+  .program-page .day-date,.program-page .day-label{font-size:12px}
+  .program-page .days-arrow{width:31px;height:37px;font-size:22px}
+  .program-page .genre-filter-section{max-width:none;margin-bottom:14px}
+  .program-page #movies-container{gap:13px}
+  .program-page .program-card{
+    grid-template-columns:minmax(0,32%) minmax(0,1fr);grid-template-areas:"poster info" "schedule schedule";grid-template-rows:auto 1fr;
+    column-gap:12px;row-gap:11px;padding:11px;border-radius:15px;
+  }
+  .program-page .program-card-info{padding:2px 0 0}
+  .program-page .program-poster-wrap{border-radius:8px}
+  .program-page .program-card h3{font-size:clamp(17px,5vw,23px);line-height:1.18;letter-spacing:-.3px}
+  .program-page .program-meta{font-size:12px;gap:5px}
+  .program-page .program-distributor{font-size:11px}
+  .program-page .program-card .actions{margin-top:5px}
+  .program-page .program-card .trailer-btn{font-size:13px}
+  .program-page .program-card-schedule{padding:0}
+  .program-page .program-card .times{margin-top:0}
+  .program-page .program-card .time{min-height:68px;max-width:160px}
+  .program-page .program-card .schedule-hours{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+  .program-page .program-card .time-value{font-size:21px}
+  .program-page .program-card .next-countdown{font-size:12px;margin-top:10px}
+  .program-page .program-prices{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){.program-page .program-card{transition:none}}
+
+</style>
 </head>
 
-<body>
+<body class="program-page">
 
 <!-- DUNESDAY SPLASH SCREEN -->
 
@@ -258,7 +418,7 @@
         <label for="menu-toggle" class="menu-toggle" aria-label="Отвори меню">☰</label>
 
         <nav>
-          <a href="index.html">Програма</a>
+          <a href="index.html" aria-current="page">Програма</a>
           <a href="premieres.html">Очаквайте скоро</a>
           <a href="prices.html">Цени</a>
         </nav>
@@ -327,6 +487,7 @@
     let daysNavigationInitialized = false;
     let lastVersion = null;
     let isLoadingSchedule = false;
+    let nextProgramRefreshAt = null;
 
     let serverNowBase = null;
     let clientNowBase = null;
@@ -702,10 +863,7 @@
               movie.times.length > 0
           );
 
-        const mobileLabel =
-          window.innerWidth <= 760
-            ? (shortDays[day.label] || day.label)
-            : day.label;
+        const mobileLabel = shortDays[day.label] || day.label;
 
         const btn = document.createElement("button");
 
@@ -714,10 +872,13 @@
           (index === activeDayIndex ? " active" : "") +
           (!hasMovies ? " empty-day" : "");
 
-        btn.innerHTML = `
-          <span class="day-label">${mobileLabel}</span>
-          <span class="day-date">${day.date}</span>
-        `;
+        btn.type = "button";
+        btn.setAttribute("aria-label", `${day.label || ""} ${day.date || ""}`.trim());
+        btn.setAttribute("aria-pressed", String(index === activeDayIndex));
+        btn.append(
+          programElement("span", "day-label", mobileLabel),
+          programElement("span", "day-date", day.date)
+        );
 
         if (!hasMovies) {
           btn.disabled = true;
@@ -880,6 +1041,7 @@
       const day = visibleDays[activeDayIndex];
 
       container.innerHTML = "";
+      nextProgramRefreshAt = null;
 
       if (!day) {
         container.innerHTML = `
@@ -905,6 +1067,7 @@
               )
             }))
             .filter(item => {
+              if (!Number.isFinite(item.dateObj.getTime())) return false;
               if (!isSelectedDayToday) return true;
               return item.dateObj > now;
             })
@@ -913,26 +1076,7 @@
           if (visibleTimes.length === 0) return null;
 
           const nextTime = visibleTimes[0];
-          const diffMs = nextTime.dateObj - now;
-
-          const totalSeconds = Math.max(
-            0,
-            Math.floor(diffMs / 1000)
-          );
-
-          const hours = Math.floor(totalSeconds / 3600);
-          const minutes = Math.floor((totalSeconds % 3600) / 60);
-          const seconds = totalSeconds % 60;
-
-          let text = "";
-
-          if (hours > 0) {
-            text = `${hours}ч ${minutes}м ${seconds}с`;
-          } else if (minutes > 0) {
-            text = `${minutes}м ${seconds}с`;
-          } else {
-            text = `${seconds}с`;
-          }
+          const text = programCountdownText(nextTime.dateObj - now);
 
           return {
             ...movie,
@@ -958,11 +1102,7 @@
           genreSelect?.options[genreSelect.selectedIndex]?.textContent || "";
 
         if (activeGenreFilter !== "all") {
-          container.innerHTML = `
-            <p style="color:#fde68a;font-weight:700;">
-              Няма прожекции от жанр „${genreName}“ за този ден.
-            </p>
-          `;
+          container.appendChild(programElement("p", "", `Няма прожекции от жанр „${genreName}“ за този ден.`));
         } else {
           container.innerHTML = `
             <p style="color:#fde68a;font-weight:700;">
@@ -984,163 +1124,136 @@
         }
       }
 
-      preparedMovies.forEach(movie => {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.setAttribute("data-movie-index", movie._id);
+      if (isSelectedDayToday && preparedMovies.length) {
+        nextProgramRefreshAt = Math.min(...preparedMovies.map(movie => movie.sortTime.getTime()));
+      }
 
-        const timesHtml = movie.visibleTimes
-          .map(item => `
-            <span class="time ${item.type === "vip" ? "vip-time" : "standard-time"}">
-              <span class="showtime-format">
-                ${getShowtimeFormatLabel(item)}
-              </span>
-              <span class="time-value">
-                ${item.scheduled_time || item.time}
-              </span>
-              <small class="hall-label">${item.hall || ""}</small>
-            </span>
-          `)
-          .join("");
+      for (const movie of preparedMovies) {
+        const card = programElement("article", "card program-card");
+        card.setAttribute("data-movie-index", String(movie._id));
+        const posterWrap = programElement("div", "program-poster-wrap");
+        const posterUrl = safeProgramUrl(movie.poster);
+        const noPoster = () => posterWrap.replaceChildren(programElement("span", "program-poster-missing", "Няма постер"));
+        if (posterUrl) {
+          const poster = programElement("img", "poster");
+          poster.alt = movie.title || "Постер";
+          poster.loading = "lazy";
+          poster.decoding = "async";
+          poster.addEventListener("error", noPoster, {once:true});
+          poster.src = posterUrl;
+          posterWrap.append(poster);
+        } else noPoster();
 
-        const firstPricedTime = movie.visibleTimes.find(
-          item =>
-            Number(item.price_standard_eur || 0) > 0 ||
-            Number(item.price_reduced_eur || 0) > 0 ||
-            Number(item.price_fan_eur || 0) > 0
-        );
+        const info = programElement("div", "program-card-info");
+        info.append(programElement("h3", "", movie.title || "Без заглавие"));
+        const meta = programElement("div", "program-meta");
+        meta.append(programElement("span", "", movie.duration || "Времетраене неизвестно"));
+        const rating = programElement("span", "program-rating", movie.category || "Няма категория");
+        rating.title = "Възрастова категория: " + (movie.category || "Няма информация");
+        meta.append(rating);
+        info.append(meta);
+        if (movie.distributor) info.append(programElement("div", "program-distributor", movie.distributor));
+        const trailerUrl = safeProgramUrl(movie.trailer);
+        if (trailerUrl) {
+          const actions = programElement("div", "actions");
+          const button = programElement("button", "trailer-btn", "▶ Трейлър");
+          button.type = "button";
+          button.addEventListener("click", () => openTrailer(trailerUrl));
+          actions.append(button);info.append(actions);
+        }
 
-        const hasStandardPrice =
-          Number(firstPricedTime?.price_standard_eur || 0) > 0;
+        const schedule = programElement("div", "program-card-schedule");
+        const times = programElement("div", "times");
+        const group = programElement("div", "schedule-group");
+        const hours = programElement("div", "schedule-hours");
+        for (const item of movie.visibleTimes) {
+          const chip = programElement("span", "time " + (item.type === "vip" ? "vip-time" : "standard-time"));
+          chip.append(
+            programElement("span", "showtime-format", getShowtimeFormatLabel(item)),
+            programElement("span", "time-value", item.scheduled_time || item.time),
+            programElement("small", "hall-label", item.hall || "")
+          );
+          hours.append(chip);
+        }
+        group.append(hours);times.append(group);schedule.append(times);
 
-        const hasReducedPrice =
-          Number(firstPricedTime?.price_reduced_eur || 0) > 0;
+        if (movie.showNextCountdown && movie.nextCountdown) {
+          const next = movie.nextCountdown;
+          const countdown = programElement("div", "next-countdown");
+          const head = programElement("div", "next-countdown-header");
+          head.append(
+            programElement("span", "next-badge", "◷ Следваща прожекция"),
+            programElement("span", "next-time", `· ${next.time}${next.hall ? " • " + next.hall : ""}`)
+          );
+          const time = programElement("span", "next-countdown-text", "Започва след " + next.text);
+          time.dataset.countdownAt = String(next.dateObj.getTime());
+          countdown.append(head,time);schedule.append(countdown);
+        }
 
-        const hasFanPrice =
-          Number(firstPricedTime?.price_fan_eur || 0) > 0;
+        const prices = renderProgramPrices(movie.visibleTimes);
+        if (prices) schedule.append(prices);
+        card.append(posterWrap,info,schedule);
+        container.appendChild(card);
+      }
+    }
 
-        const priceHtml =
-          hasStandardPrice || hasReducedPrice || hasFanPrice
-            ? `
-              <div class="ticket-prices">
-                <div class="ticket-prices-title">Билети:</div>
+    function programElement(tag, className = "", content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined && content !== null) node.textContent = String(content);
+      return node;
+    }
 
-                ${
-                  hasStandardPrice
-                    ? `
-                      <div class="ticket-price-line">
-                        <span class="ticket-price-label">Стандартен</span>
-                        <span class="ticket-price-value">
-                          €${Number(firstPricedTime.price_standard_eur).toFixed(2)}
-                        </span>
-                      </div>
-                    `
-                    : ""
-                }
+    function safeProgramUrl(value) {
+      if (!String(value || "").trim()) return null;
+      try {
+        const url = new URL(String(value).trim(), window.location.href);
+        return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+      } catch { return null; }
+    }
 
-                ${
-                  hasReducedPrice
-                    ? `
-                      <div class="ticket-price-line">
-                        <span class="ticket-price-label">Намален</span>
-                        <span class="ticket-price-value">
-                          €${Number(firstPricedTime.price_reduced_eur).toFixed(2)}
-                        </span>
-                      </div>
-                    `
-                    : ""
-                }
+    function programCountdownText(diffMs) {
+      const total = Math.max(0, Math.floor(diffMs / 1000));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+      return hours ? `${hours}ч ${minutes}м ${seconds}с` : minutes ? `${minutes}м ${seconds}с` : `${seconds}с`;
+    }
 
-                ${
-                  hasFanPrice
-                    ? `
-                      <div class="ticket-price-line ticket-price-fan">
-                        <span class="ticket-price-label">Фен билет</span>
-                        <span class="ticket-price-value">
-                          €${Number(firstPricedTime.price_fan_eur).toFixed(2)}
-                        </span>
-                      </div>
-                    `
-                    : ""
-                }
-              </div>
-            `
-            : "";
-                  const countdownHtml =
-        movie.showNextCountdown && movie.nextCountdown
-          ? `
-            <div class="next-countdown">
-              <div class="next-countdown-header">
-                <span class="next-badge">Следваща прожекция</span>
-                <span class="next-time">
-                  ${movie.nextCountdown.time}
-                  ${
-                    movie.nextCountdown.hall
-                      ? ` • ${movie.nextCountdown.hall}`
-                      : ""
-                  }
-                </span>
-              </div>
-
-              <div class="next-countdown-text">
-                Започва след ${movie.nextCountdown.text}
-              </div>
-            </div>
-          `
-          : "";
-
-      const safeTrailer = String(movie.trailer || "").replace(/'/g, "\\'");
-
-      const trailerButton = movie.trailer
-        ? `
-          <button class="trailer-btn" onclick="openTrailer('${safeTrailer}')">
-            ▶ Трейлър
-          </button>
-        `
-        : "";
-
-      card.innerHTML = `
-        <img
-          class="poster"
-          src="${movie.poster || ""}"
-          alt="${movie.title || ""}"
-        >
-
-        <div class="card-body">
-          <h3>${movie.title || "Без заглавие"}</h3>
-
-          <div class="meta">
-            <div>
-              <strong>Продължителност:</strong>
-              ${movie.duration || "Няма информация"}
-            </div>
-
-            <div>
-              <strong>Разпространител:</strong>
-              ${movie.distributor || "Няма информация"}
-            </div>
-          </div>
-
-          <div class="actions">${trailerButton}</div>
-
-          <div class="times">
-            <div class="schedule-group">
-              <div class="schedule-hours">${timesHtml}</div>
-            </div>
-          </div>
-
-          ${priceHtml}
-          ${countdownHtml}
-
-          <span class="badge">
-            Категория: ${movie.category || "Няма информация"}
-          </span>
-        </div>
-      `;
-
-      container.appendChild(card);
-    });
-  }
+    // If showtimes have different ticket prices, display each price group
+    // with its own hours/halls instead of showing the first price for all.
+    function renderProgramPrices(times) {
+      const groups = new Map();
+      for (const item of times) {
+        const amounts = [item.price_standard_eur,item.price_reduced_eur,item.price_fan_eur].map(value => {
+          const n = Number(value);
+          return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
+        });
+        const key = amounts.join(",");
+        if (!groups.has(key)) groups.set(key, {amounts, times:[]});
+        groups.get(key).times.push(item);
+      }
+      if (![...groups.values()].some(group => group.amounts.some(Boolean))) return null;
+      const wrap = programElement("div", "program-prices");
+      wrap.setAttribute("aria-label", "Цени на билети");
+      const labels = ["Стандартен", "Намален", "Фен билет"];
+      for (const group of groups.values()) {
+        const line = programElement("div", "program-price-group");
+        if (groups.size > 1) {
+          const labels = [...new Set(group.times.map(item => `${item.scheduled_time || item.time}${item.hall ? " · " + item.hall : ""}`))];
+          line.append(programElement("span", "program-price-times", labels.join(" / ")));
+        }
+        if (!group.amounts.some(Boolean)) line.append(programElement("span", "program-price-empty", "Няма въведени цени"));
+        group.amounts.forEach((amount, index) => {
+          if (!amount) return;
+          const part = programElement("span", "program-price-item" + (index === 2 ? " program-price-fan" : ""));
+          part.append(programElement("span", "", labels[index]),programElement("strong", "", "€" + (amount/100).toFixed(2)));
+          line.append(part);
+        });
+        wrap.append(line);
+      }
+      return wrap;
+    }
 
   function openTrailer(url) {
     if (!url) return;
@@ -1181,7 +1294,17 @@
       return;
     }
 
-    renderMovies();
+    // Keep portrait images and trailer buttons stable between ticks.
+    // Rebuild only when a screening expires; otherwise update the countdown.
+    if (nextProgramRefreshAt !== null && now.getTime() >= nextProgramRefreshAt) {
+      renderMovies();
+      return;
+    }
+    const timer = document.querySelector("#movies-container [data-countdown-at]");
+    if (timer) {
+      const text = "Започва след " + programCountdownText(Number(timer.dataset.countdownAt) - now.getTime());
+      if (timer.textContent !== text) timer.textContent = text;
+    }
   }
 
   setInterval(() => {
@@ -1238,4 +1361,5 @@
   
 </body>
 </html>
+
 
